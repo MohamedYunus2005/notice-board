@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - SSM Notice Board</title>
+    <link rel="stylesheet" href="static/style.css">
+    <link rel="manifest" href="{{ url_for('serve_manifest') }}">
+    <meta name="theme-color" content="#0d47a1">
+</head>
+
+<body>
+
+    <header class="main-header">
+        <div class="header-content">
+            <div class="header-logo-info">
+                <img src="{{ url_for('static', filename='bg.png') }}" alt="SSM College Logo" class="logo">
+                <div class="college-info">
+                    <h1>SSM College of Engineering</h1>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+            <div class="header-right-side">
+                <a href="{{ url_for('index') }}" class="back-button">Back to Dashboard</a>
+                <div id="live-clock-date" class="live-clock-date-container">
+                    <div id="live-date" class="live-date"></div>
+                    <div id="live-clock" class="live-clock"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="content-wrapper">
+        <div class="container">
+            <aside class="sidebar">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#admin-controls">Admin Controls</a></li>
+                    <li><a href="#existing-notices">Existing Notices</a></li>
+                    <li><a href="#upcoming-seminars">Upcoming Seminars</a></li>
+                    <li><a href="#exam-schedules">Exam Schedules</a></li>
+                </ul>
+            </aside>
+
+            <main class="notice-board">
+                <h2 id="admin-controls" class="form-section-title">Admin Controls</h2>
+                <select id="form-selector" class="form-selector">
+                    <option value="notices">Add New Notice</option>
+                    <option value="seminars">Add New Seminar Event</option>
+                    <option value="exams">Add Exam Schedule</option>
+                </select>
+
+                <hr>
+
+                <div id="notices-form" class="admin-form form-visible">
+                    <h3>Add New Notice</h3>
+                    <form action="/add_notice" method="post" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="title">Title:</label>
+                            <input type="text" id="title" name="title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="content">Content:</label>
+                            <textarea id="content" name="content" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="department">Department:</label>
+                            <select id="department" name="department" required>
+                                {% for dept in departments %}
+                                <option value="{{ dept }}">{{ dept }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="media_file">Upload Poster / Audio (optional):</label>
+                            <input type="file" id="media_file" name="media_file" accept="image/*, audio/*">
+                        </div>
+                        <button type="submit">Add Notice</button>
+                    </form>
+                </div>
+
+                <div id="seminars-form" class="admin-form" style="display:none;">
+                    <h3>Add New Seminar Event</h3>
+                    <form action="/add_seminar_event" method="post">
+                        <div class="form-group">
+                            <label for="event_name">Event Name:</label>
+                            <input type="text" id="event_name" name="event_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="event_date">Event Date:</label>
+                            <input type="date" id="event_date" name="event_date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Description:</label>
+                            <textarea id="description" name="description" rows="4" required></textarea>
+                        </div>
+                        <button type="submit">Add Seminar</button>
+                    </form>
+                </div>
+
+                <div id="exams-form" class="admin-form" style="display:none;">
+                    <h3>Add Exam Schedule</h3>
+                    <form action="/add_exam_schedule" method="post">
+                        <div class="form-group">
+                            <label for="exam_name">Exam Name:</label>
+                            <input type="text" id="exam_name" name="exam_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="exam_date">Exam Date:</label>
+                            <input type="date" id="exam_date" name="exam_date" required>
+                        </div>
+                        <button type="submit">Add Exam Schedule</button>
+                    </form>
+                </div>
+
+                <hr>
+
+                <section id="existing-notices" class="admin-list-section">
+                    <h2>Existing Notices</h2>
+                    {% for notice in notices %}
+                    <div class="notice">
+                        <h3>{{ notice[1] }}</h3>
+                        <p><strong>Department:</strong> {{ notice[3] }}</p>
+                        <p>{{ notice[2] }}</p>
+                        <a href="{{ url_for('delete_notice', id=notice[0]) }}">Delete</a>
+                    </div>
+                    {% endfor %}
+                </section>
+
+                <hr>
+
+                <section id="upcoming-seminars" class="admin-list-section">
+                    <h2>Upcoming Seminars</h2>
+                    {% for event in seminar_events %}
+                    <div class="notice">
+                        <h3>{{ event[1] }}</h3>
+                        <p><strong>Date:</strong> {{ event[2] }}</p>
+                        <p>{{ event[3] }}</p>
+                        <a href="{{ url_for('delete_seminar_event', id=event[0]) }}">Delete</a>
+                    </div>
+                    {% endfor %}
+                </section>
+
+                <hr>
+
+                <section id="exam-schedules" class="admin-list-section">
+                    <h2>Upcoming Exam Schedules</h2>
+                    {% for exam in exam_schedules %}
+                    <div class="notice">
+                        <h3>{{ exam[1] }}</h3>
+                        <p><strong>Date:</strong> {{ exam[2] }}</p>
+                        <a href="{{ url_for('delete_exam_schedule', id=exam[0]) }}">Delete</a>
+                    </div>
+                    {% endfor %}
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 SSM College of Engineering. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            document.getElementById('live-clock').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // JavaScript to show/hide forms based on dropdown selection
+        document.getElementById('form-selector').addEventListener('change', function () {
+            const selectedForm = this.value;
+            document.querySelectorAll('.admin-form').forEach(form => {
+                form.style.display = 'none';
+            });
+            document.getElementById(selectedForm + '-form').style.display = 'block';
+        });
+    </script>
+</body>
+
+</html>

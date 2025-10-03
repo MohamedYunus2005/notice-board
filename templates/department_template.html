@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ full_dept_name }} Department</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="manifest" href="{{ url_for('serve_manifest') }}">
+    <meta name="theme-color" content="#0d47a1">
+</head>
+
+<body>
+
+    <header class="main-header">
+        <div class="header-content">
+            <div class="header-logo-info">
+                <img src="{{ url_for('static', filename='bg.png') }}" alt="SSM College Logo" class="logo">
+                <div class="college-info">
+                    <h1>{{ full_dept_name }} Department</h1>
+                    <p>SSM College of Engineering</p>
+                </div>
+            </div>
+            <div class="header-right-side">
+                <a href="{{ url_for('index') }}" class="back-button">Main Dashboard</a>
+                <div id="live-clock-date" class="live-clock-date-container">
+                    <div id="live-date" class="live-date"></div>
+                    <div id="live-clock" class="live-clock"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="content-wrapper">
+        <div class="container">
+            <aside class="sidebar">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="/">Main Dashboard</a></li>
+                    <!-- Add other links as needed -->
+                </ul>
+            </aside>
+
+            <main class="notice-board">
+                <section class="notice-section">
+                    <h2>Department Notices</h2>
+                    {% if notices %}
+                    {% for notice in notices %}
+                    <div class="notice">
+                        <h3>{{ notice[1] }}</h3>
+                        <p>{{ notice[2] }}</p>
+                        {% if notice[5] %}
+                        {% set filename = notice[5] %}
+                        {% if notice[6] == 'image' %}
+                        <img src="{{ url_for('static', filename='uploads/' + filename) }}" alt="Notice Poster" style="max-width: 100%; height: auto; margin-top: 10px;">
+                        {% elif notice[6] == 'pdf' %}
+                        <a href="{{ url_for('static', filename='uploads/' + filename) }}" target="_blank" class="file-link">View Poster (PDF)</a>
+                        {% elif notice[6] == 'audio' %}
+                        <audio controls style="width: 100%; margin-top: 10px;">
+                            <source src="{{ url_for('static', filename='uploads/' + filename) }}" type="audio/mpeg">
+                            Your browser does not support the audio element.
+                        </audio>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p>No notices found for this department.</p>
+                    {% endif %}
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 SSM College of Engineering. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', dateOptions);
+
+            const timeHours = now.getHours().toString().padStart(2, '0');
+            const timeMinutes = now.getMinutes().toString().padStart(2, '0');
+            const timeSeconds = now.getSeconds().toString().padStart(2, '0');
+            const timeString = `${timeHours}:${timeMinutes}:${timeSeconds}`;
+
+            document.getElementById('live-date').textContent = dateString;
+            document.getElementById('live-clock').textContent = timeString;
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+    </script>
+</body>
+
+</html>

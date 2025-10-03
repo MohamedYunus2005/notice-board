@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSM College - Digital Notice Board</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+
+<body>
+
+    <header class="main-header">
+        <div class="header-content">
+            <div class="header-logo-info">
+                <img src="{{ url_for('static', filename='bg.png') }}" alt="SSM College Logo" class="logo">
+                <div class="college-info">
+                    <h1>SSM College of Engineering</h1>
+                    <p>Approved by AICTE, New Delhi | Affiliated to Anna University | Recognized by UGC Under Section
+                        2(f) of 12(B) | Accredited by NAAC</p>
+                    <p>NH 544, Salem-Coimbatore Highways, Komarapalayam, Namakkal (DT) – 638183, Tamil Nadu</p>
+                </div>
+            </div>
+            <div class="header-right-side">
+                <a href="{{ url_for('admin_login') }}" class="admin-button">Admin Login</a>
+                <div id="live-clock-date" class="live-clock-date-container">
+                    <div id="live-date" class="live-date"></div>
+                    <div id="live-clock" class="live-clock"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="content-wrapper">
+        <div class="container">
+            <aside class="sidebar">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#departments">Departments</a></li>
+                    <li><a href="#library">Library</a></li>
+                    <li><a href="#facilities">Facilities</a></li>
+                    <li><a href="#info">College Info</a></li>
+                </ul>
+                <div class="daily-timings">
+                    <h3>Daily Timings</h3>
+                    <table>
+                        <tr>
+                            <td>Opening</td>
+                            <td>9:30AM</td>
+                        </tr>
+                        <tr>
+                            <td>Break</td>
+                            <td>1:05 PM - 1:50 PM</td>
+                        </tr>
+                        <tr>
+                            <td>Closing</td>
+                            <td>4:05 PM</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="contact-info">
+                    <h3>Contact Us</h3>
+                    <p><strong>Phone:</strong> +91 98940 60750</p>
+                    <p><strong>Email:</strong>enquiries@ssmce.ac.in</p>
+                </div>
+                <div class="college-prayer">
+                    <h3>College Prayer</h3>
+                    <p>
+                        <marquee behavior="scroll" direction="up"> Oh my God! We pray you forever!
+                            May good thoughts, good words and good deeds prevail in our time
+                            Make our day's work perfect and progress towards prosperity forever
+                            Make us to acquire knowledge through learning with your blessing
+                            Let our attitudes be streamlined towards success
+                            Let your power make us clever And lead us to the Almighty ever
+                            Oh my God! We pray you forever </marquee>
+                    </p>
+                </div>
+            </aside>
+
+            <main class="notice-board">
+                <section id="management-notices" class="notice-section">
+                    <h2>Management Notices</h2>
+                    {% if management_notices %}
+                    {% for notice in management_notices %}
+                    <div class="notice">
+                        <h3>{{ notice[1] }}</h3>
+                        <p>{{ notice[2] }}</p>
+                        {% if notice[5] %}
+                        {% set filename = notice[5] %}
+                        {% if notice[6] == 'image' %}
+                        <img src="{{ url_for('static', filename='uploads/' + filename) }}" alt="Notice Poster"
+                            style="max-width: 100%; height: auto; margin-top: 10px;">
+                        {% elif notice[6] == 'pdf' %}
+                        <a href="{{ url_for('static', filename='uploads/' + filename) }}" target="_blank"
+                            class="file-link">View Poster (PDF)</a>
+                        {% elif notice[6] == 'audio' %}
+                        <audio controls style="width: 100%; margin-top: 10px;">
+                            <source src="{{ url_for('static', filename='uploads/' + filename) }}" type="audio/mpeg">
+                            Your browser does not support the audio element.
+                        </audio>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p>No management notices have been posted yet.</p>
+                    {% endif %}
+                </section>
+
+                <section id="department-notices" class="notice-section">
+                    <h2>Department Notices</h2>
+                    {% if department_notices %}
+                    {% for dept, notices in department_notices.items() %}
+                    <div class="department-group">
+                        <h3>{{ dept }} Department</h3>
+                        {% for notice in notices %}
+                        <div class="notice">
+                            <h4>{{ notice[1] }}</h4>
+                            <p>{{ notice[2] }}</p>
+                            {% if notice[5] %}
+                            {% set filename = notice[5] %}
+                            {% if notice[6] == 'image' %}
+                            <img src="{{ url_for('static', filename='uploads/' + filename) }}" alt="Notice Poster"
+                                style="max-width: 100%; height: auto; margin-top: 10px;">
+                            {% elif notice[6] == 'pdf' %}
+                            <a href="{{ url_for('static', filename='uploads/' + filename) }}" target="_blank"
+                                class="file-link">View Poster (PDF)</a>
+                            {% elif notice[6] == 'audio' %}
+                            <audio controls style="width: 100%; margin-top: 10px;">
+                                <source src="{{ url_for('static', filename='uploads/' + filename) }}" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p>No department notices have been posted yet.</p>
+                    {% endif %}
+                </section>
+
+                <section id="departments" class="notice-section">
+                    <h2>Departments</h2>
+                    <div class="link-blocks">
+                        <a href="{{ url_for('department_page', dept_name='cse') }}" class="block">Computer Science</a>
+                        <a href="{{ url_for('department_page', dept_name='eee') }}" class="block">EEE</a>
+                        <a href="{{ url_for('department_page', dept_name='mech') }}" class="block">Mechanical
+                            Engineering</a>
+                        <a href="{{ url_for('department_page', dept_name='civil') }}" class="block">Civil
+                            Engineering</a>
+                        <a href="{{ url_for('department_page', dept_name='it') }}" class="block">Information
+                            Technology</a>
+                        <a href="{{ url_for('department_page', dept_name='mba') }}" class="block">MBA</a>
+                        <a href="{{ url_for('department_page', dept_name='ece') }}" class="block">Electronics &
+                            Communication</a>
+                        <a href="{{ url_for('department_page', dept_name='textile_chemistry') }}" class="block">Textile
+                            Chemistry</a>
+                        <a href="{{ url_for('department_page', dept_name='textile_technology') }}" class="block">Textile
+                            Technology</a>
+                        <a href="{{ url_for('department_page', dept_name='mca') }}" class="block">MCA</a>
+                        <a href="{{ url_for('department_page', dept_name='petrochemical') }}"
+                            class="block">Petrochemical Engineering</a>
+                    </div>
+                </section>
+
+                <section id="library" class="notice-section">
+                    <h2>Library</h2>
+                    <div class="library-details">
+                        <p><strong>Location:</strong> Near the main block</p>
+                        <p><strong>Opening Hours:</strong> 9:30 AM - 4:00 PM</p>
+                        <p><strong>Facilities:</strong> Wi-Fi, Reading Hall, Reference Section</p>
+                    </div>
+                </section>
+
+                <section id="facilities" class="notice-section">
+                    <h2>Facilities</h2>
+                    <div class="facility-item">
+                        <h3>Restrooms</h3>
+                        <p>Restrooms are available on mainblock and canteen.</p>
+                    </div>
+                    <div class="facility-item">
+                        <h3>Parking</h3>
+                        <p>Dedicated slots available near the Main Gate </p>
+                    </div>
+                    <div class="facility-item">
+                        <h3>Seminar Halls</h3>
+                        <h5>Available for booking by departments.</h5>
+                        <p>Equipped with projectors and seating arrangements.</p>
+                        <p><strong>Location:</strong> Located on the first floor of the main block.</p>
+                        {% if seminar_events %}
+                        {% for event in seminar_events %}
+                        <div class="notice">
+                            <h3>{{ event[1] }}</h3>
+                            <p><strong>Date:</strong> {{ event[2] }}</p>
+                            <p>{{ event[3] }}</p>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p>No upcoming seminar events.if any event this portion will be hidden</p>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section id="exam-schedules" class="notice-section">
+                    <h2>Upcoming Exam Schedules</h2>
+                    {% if exam_schedules %}
+                    {% for exam in exam_schedules %}
+                    <div class="notice">
+                        <h3>{{ exam[1] }}</h3>
+                        <p><strong>Exam Date:</strong> {{ exam[2] }}</p>
+                        <p><strong>Time left:</strong> <span class="countdown" data-exam-date="{{ exam[2] }}"></span>
+                        </p>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p>No exam schedules have been posted yet.</p>
+                    {% endif %}
+                </section>
+
+                <section id="info" class="notice-section">
+                    <h2>College Information</h2>
+                    <p><strong>Address:</strong> NH 544, Salem-Coimbatore Highways, Komarapalayam, Namakkal (DT) –
+                        638183, Tamil Nadu</p>
+                    <p><strong>Contact:</strong>+91 98940 60750</p>
+                    <p><strong>Email:</strong> enquiries@ssmce.ac.in</p>
+                    <h3>Principal's Message</h3>
+                    <p>"A warm welcome to all students..." - Principal</p>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 SSM College of Engineering. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Live clock and date update
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', dateOptions);
+
+            const timeHours = now.getHours().toString().padStart(2, '0');
+            const timeMinutes = now.getMinutes().toString().padStart(2, '0');
+            const timeSeconds = now.getSeconds().toString().padStart(2, '0');
+            const timeString = `${timeHours}:${timeMinutes}:${timeSeconds}`;
+
+            document.getElementById('live-date').textContent = dateString;
+            document.getElementById('live-clock').textContent = timeString;
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // Countdown for exam schedules (keep existing logic)
+        function updateCountdown() {
+            const countdownElements = document.querySelectorAll('.countdown');
+            countdownElements.forEach(el => {
+                const examDate = new Date(el.dataset.examDate);
+                const now = new Date();
+                const distance = examDate - now;
+
+                if (distance < 0) {
+                    el.textContent = 'Exam is over!';
+                    return;
+                }
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                el.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+            });
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+
+</html>
